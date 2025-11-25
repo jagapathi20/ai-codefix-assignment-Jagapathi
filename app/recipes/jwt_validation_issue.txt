@@ -1,0 +1,6 @@
+Title: JWT Validation Remediation Guidelines
+
+- Always verify JWT signatures using the correct algorithm and secret/public key.
+- Validate token expiration (exp), issuer (iss), audience (aud), and other claims.
+- Do not accept unsigned tokens or 'none' algorithm.
+- Rotate keys and handle key compromise appropriately.

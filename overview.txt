@@ -1,0 +1,139 @@
+FastAPI Microservice: /local_fix
+Endpoint
+
+Method: POST
+
+Path: /local_fix
+
+Input JSON:
+
+{ 
+  "language": "java",
+  "cwe": "CWE-89",
+  "code": "<vulnerable snippet>"
+}
+
+
+So your request model needs fields like:
+
+language: string (you might later use this to:
+
+choose different guidelines,
+
+adjust prompts).
+
+cwe: string (e.g., CWE-89 for SQL injection) — this is useful for:
+
+validating that the correct recipe/guideline is retrieved,
+
+instructing the model what type of vulnerability to fix.
+
+code: string — the actual vulnerable snippet.
+
+Output JSON
+{
+  "fixed_code": "…",
+  "diff": "…",
+  "explanation": "…",
+  "model_used": "…",
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+  },
+  "latency_ms": 0
+}
+
+
+From this, your response model must ensure:
+
+fixed_code: full corrected snippet.
+
+diff: textual representation of changes (git-style or similar).
+
+explanation: human-readable explanation of what was insecure and how it was fixed.
+
+model_used: something like "codellama-7b-instruct", etc.
+
+token_usage:
+
+input_tokens: prompt length.
+
+output_tokens: completion length.
+
+latency_ms: total time from request received to response prepared.
+
+Internally, the /local_fix handler will:
+
+Parse and validate the JSON (Pydantic model).
+
+Start a timer.
+
+Run the RAG retriever (see below) using:
+
+code,
+
+maybe cwe and language.
+
+Build the LLM prompt with:
+
+the vulnerability code,
+
+retrieved recipe/guideline,
+
+explicit instructions: “fix this code securely for CWE-X.”
+
+Call the local LLM:
+
+measure input / output tokens,
+
+capture the generated fixed code and explanation (or parse them out).
+
+Compute the diff between original and fixed code.
+
+Stop the timer → compute latency_ms.
+
+Log metrics.
+
+Return the JSON response in the specified shape.
+
+
+Logging & Instrumentation
+
+You must log at least:
+
+Input tokens (prompt length).
+
+Output tokens (generated tokens).
+
+Total latency (end-to-end, not just model time).
+
+Design-wise:
+
+Use a logger (e.g., logging module) configured once at startup.
+
+On each request, log a structured line, for example:
+
+timestamp, request_id, language, cwe, input_tokens, output_tokens, latency_ms
+
+Destination can be:
+
+Console (stdout),
+
+A .log file,
+
+A .csv file (as the spec suggests that’s okay).
+
+You’ll also want to:
+
+Wrap model calls in try/except and log failures.
+
+Possibly log the model_used and maybe size of the code (lines/chars).
+
+Token counts:
+
+Depend on your chosen model stack:
+
+Some libraries return token usage directly.
+
+Otherwise you’ll use the tokenizer to encode input and output strings and count length.
+

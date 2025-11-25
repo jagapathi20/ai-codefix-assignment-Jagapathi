@@ -1,0 +1,6 @@
+Title: SSRF Remediation Guidelines
+
+- Validate and restrict destination hosts, IP ranges, and ports.
+- Block access to internal metadata services and private networks.
+- Use allowlists of known-safe endpoints.
+- Avoid directly using user-supplied URLs in server-side HTTP clients.

@@ -1,0 +1,7 @@
+Title: SQL Injection (CWE-89) Remediation Guidelines
+
+- Always use parameterized queries or prepared statements.
+- Never concatenate untrusted user input directly into SQL strings.
+- Validate and sanitize all external input.
+- Use least-privilege database accounts and avoid exposing unnecessary tables or columns.
+- Avoid building dynamic SQL strings where possible.

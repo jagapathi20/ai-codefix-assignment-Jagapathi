@@ -1,0 +1,6 @@
+Title: DOM-based XSS Remediation Guidelines
+
+- Never insert untrusted data directly into the DOM via innerHTML or similar sinks.
+- Use safe APIs like textContent or appropriate escaping functions.
+- Validate and sanitize all client-side input and URL parameters.
+- Apply Content Security Policy (CSP) where possible.
